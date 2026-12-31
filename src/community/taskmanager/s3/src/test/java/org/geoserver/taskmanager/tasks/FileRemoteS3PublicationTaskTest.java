@@ -37,7 +37,6 @@ import org.geotools.util.logging.Logging;
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.quartz.Scheduler;
@@ -49,7 +48,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * To run this test you should have a geoserver running on http://localhost:9090/geoserver. This geoserver must also
- * have be provided with the AWS credentials as below
+ * have be provided with AWS credentials, as well as this test: use the aws.accessKeyId and aws.secretKey system
+ * properties
  *
  * @author Niels Charlier
  */
@@ -57,12 +57,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class FileRemoteS3PublicationTaskTest extends AbstractTaskManagerTest {
 
     private static final Logger LOGGER = Logging.getLogger(FileRemoteS3PublicationTaskTest.class);
-
-    @BeforeClass
-    public static void setCredentials() {
-        System.setProperty("aws.accessKeyId", "AKIAWOARDPAWVUZWJ3U7");
-        System.setProperty("aws.secretKey", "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");
-    }
 
     // configure these constants
     // private static String REMOTE_COVERAGE_ALIAS = "test";

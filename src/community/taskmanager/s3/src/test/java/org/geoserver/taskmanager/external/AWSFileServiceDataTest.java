@@ -10,19 +10,13 @@ import java.util.logging.Logger;
 import org.geoserver.taskmanager.external.impl.AWSFileServiceImpl;
 import org.geotools.util.logging.Logging;
 import org.junit.Assume;
-import org.junit.BeforeClass;
 import org.junit.Ignore;
 
+/** To run this test provide AWS credentials with the aws.accessKeyId and aws.secretKey system properties. */
 @Ignore
 public class AWSFileServiceDataTest extends AbstractS3FileServiceDataTest {
 
     private static final Logger LOGGER = Logging.getLogger(AWSFileServiceDataTest.class);
-
-    @BeforeClass
-    public static void setCredentials() {
-        System.setProperty("aws.accessKeyId", "AKIAWOARDPAWVUZWJ3U7");
-        System.setProperty("aws.secretKey", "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");
-    }
 
     @Override
     protected AWSFileServiceImpl getS3FileService() {

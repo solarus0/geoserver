@@ -30,7 +30,6 @@ import org.geotools.util.logging.Logging;
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.quartz.Scheduler;
@@ -40,14 +39,9 @@ import org.quartz.Trigger.TriggerState;
 import org.quartz.TriggerBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 
+/** To run this test provide AWS credentials with the aws.accessKeyId and aws.secretKey system properties. */
 @Ignore
 public class FileLocalS3PublicationTaskTest extends AbstractTaskManagerTest {
-
-    @BeforeClass
-    public static void setCredentials() {
-        System.setProperty("aws.accessKeyId", "AKIAWOARDPAWVUZWJ3U7");
-        System.setProperty("aws.secretKey", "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");
-    }
 
     private static final Logger LOGGER = Logging.getLogger(FileLocalS3PublicationTaskTest.class);
 
