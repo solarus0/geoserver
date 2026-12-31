@@ -13,6 +13,7 @@ import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -20,6 +21,7 @@ import static org.junit.Assert.fail;
 
 import java.io.ByteArrayInputStream;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -1113,6 +1115,15 @@ public class GetFeatureTest extends WFS20TestSupport {
         XMLAssert.assertXpathNotExists("//wfs:FeatureCollection", dom);
         assertXpathEvaluatesTo("1", "count(/sf:PrimitiveGeoFeature)", dom);
         XMLAssert.assertXpathExists("/sf:PrimitiveGeoFeature[@gml:id = 'PrimitiveGeoFeature.f001']", dom);
+    }
+
+    /** The ID cannot be used to add elements to the query */
+    @Test
+    public void testDefaultStoredQueryInjection() throws Exception {
+        String id = "none'/><fes:ResourceId rid='PrimitiveGeoFeature.f001";
+        String path = "wfs?request=GetFeature&version=2.0.0&storedQueryId=" + StoredQuery.DEFAULT.getName() + "&ID=";
+        String response = getAsString(path + URLEncoder.encode(id, StandardCharsets.UTF_8));
+        assertFalse(response, response.contains("name-f001"));
     }
 
     @Test
