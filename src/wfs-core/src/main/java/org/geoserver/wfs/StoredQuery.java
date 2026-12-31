@@ -10,8 +10,10 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
@@ -28,6 +30,7 @@ import net.opengis.wfs20.Wfs20Factory;
 import org.eclipse.emf.common.util.EList;
 import org.geoserver.catalog.Catalog;
 import org.geoserver.catalog.NamespaceInfo;
+import org.geoserver.util.EntityResolverProvider;
 import org.geoserver.wfs.kvp.QNameKvpParser;
 import org.geotools.filter.v2_0.FES;
 import org.geotools.gml3.v3_2.GML;
@@ -242,36 +245,26 @@ public class StoredQuery {
     public List<QueryType> compile(StoredQueryType query) {
         List<QueryType> list = new ArrayList<>();
 
+        Map<String, String> parameters = new HashMap<>();
+        for (ParameterType p : query.getParameter()) {
+            if (p.getName() != null) parameters.putIfAbsent(p.getName(), p.getValue());
+        }
+
         for (QueryExpressionTextType qe : queryDef.getQueryExpressionText()) {
 
-            // do the parameter substitution
-            StringBuffer sb = new StringBuffer(qe.getValue());
-            for (ParameterType p : query.getParameter()) {
-                String name = p.getName();
-                String token = "${" + name + "}";
-                // stored queries can be used in KVP where the parameter name is case insensitive so
-                // do a case
-                // insensitive search
-                int i = sb.toString().toLowerCase().indexOf(token.toLowerCase());
-                while (i > 0) {
-                    sb.replace(i, i + token.length(), p.getValue());
-                    i = sb.indexOf(token, i + token.length());
-                }
-            }
+            // do the parameter substitution, the values come from the request and cannot be trusted
+            String expanded = new StoredQueryTemplate(qe.getValue()).expand(parameters);
 
             // parse
             Parser p = new Parser(new WFSConfiguration());
-            EntityResolver entityResolver = getEntityResolver();
-            if (entityResolver != null) {
-                p.setEntityResolver(entityResolver);
-            }
+            p.setEntityResolver(getEntityResolver());
             // "inject" namespace mappings
             if (catalog != null) {
                 p.getNamespaces().add(new CatalogNamespaceSupport(catalog));
             }
             p.getNamespaces().declarePrefix("gml", GML.NAMESPACE);
             try {
-                QueryType compiled = (QueryType) p.parse(new InputSource(new StringReader(sb.toString())));
+                QueryType compiled = (QueryType) p.parse(new InputSource(new StringReader(expanded)));
                 list.add(compiled);
             } catch (Exception e) {
                 throw new RuntimeException(e);
@@ -281,11 +274,13 @@ public class StoredQuery {
     }
 
     /**
-     * Returns the entity resolver to use when parsing a stored query, or {@code null} when none is configured. A
-     * catalog-backed query uses the resolver from the catalog {@link org.geoserver.catalog.ResourcePool}; the built-in
-     * {@link #DEFAULT} query has no catalog, so none is applied.
+     * Returns the entity resolver to use when parsing a stored query. A catalog-backed query uses the resolver from the
+     * catalog {@link org.geoserver.catalog.ResourcePool}; the built-in {@link #DEFAULT} query has no catalog, and uses
+     * one with the same restrictions.
      */
     private EntityResolver getEntityResolver() {
-        return catalog != null ? catalog.getResourcePool().getEntityResolver() : null;
+        return catalog != null
+                ? catalog.getResourcePool().getEntityResolver()
+                : new EntityResolverProvider(null).getEntityResolver();
     }
 }
